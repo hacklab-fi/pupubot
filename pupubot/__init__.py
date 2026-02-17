@@ -88,7 +88,7 @@ class Pupubot(Plugin):
             return json_response({"error": str(e), "source": "bot"})
 
     @web.post("/post/matrix/pm/{id}")
-    async def web_matrix(self, req: Request) -> Response:
+    async def web_matrix_pm(self, req: Request) -> Response:
         try:
             self.auth(req)
 
@@ -100,8 +100,8 @@ class Pupubot(Plugin):
             content = await self.craft_message(data)
 
             # Finding the room and posting the message
-            room = await self.find_matrix_pm(req.match_info["id"])
-            if room is None:
+            room_id = await self.find_matrix_pm(req.match_info["id"])
+            if room_id is None:
                 raise BotException("No PM open")
 
             event_id = await self.client.send_message(room_id, content)
@@ -112,7 +112,7 @@ class Pupubot(Plugin):
             return json_response({"error": str(e), "source": "bot"})
 
     @web.post("/post/matrix/room/{alias}")
-    async def web_matrix(self, req: Request) -> Response:
+    async def web_matrix_alias(self, req: Request) -> Response:
         try:
             self.auth(req)
 
